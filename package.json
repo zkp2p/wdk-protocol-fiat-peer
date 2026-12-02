@@ -71,7 +71,8 @@
     "validate:exports": "publint && npm run validate:types && npm run validate:runtime",
     "validate:types": "tsc --ignoreConfig --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext tests/consumer.ts",
     "validate:runtime": "node tests/exports.cjs && node tests/exports.mjs",
-    "prepublishOnly": "npm run validate"
+    "prepublishOnly": "npm run validate",
+    "prepare": "husky"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
@@ -87,6 +88,8 @@
     "@biomejs/biome": "2.4.14",
     "@types/node": "25.6.0",
     "@vitest/coverage-v8": "4.1.5",
+    "husky": "9.1.7",
+    "lint-staged": "16.4.0",
     "publint": "0.3.18",
     "tsdown": "0.21.10",
     "typescript": "6.0.3",
