@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  merge_group:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -32,3 +33,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run validate
+
+  # Single required status for branch rules: passes only if every job above succeeded or was skipped.
+  required:
+    name: Required
+    if: always()
+    needs: [checks]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needs results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A required job finished with '$result'"; exit 1 ;;
+            esac
+          done
