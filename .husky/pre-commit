@@ -1,2 +1,10 @@
-npx --no-install lint-staged
+# lint-staged reads its config before it hides unstaged work.
+dir=$(mktemp -d node_modules/.lint-staged-config.XXXXXX)
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+config="$dir/lint-staged.config.mjs"
+git cat-file blob :lint-staged.config.js >"$config"
+npx --no-install lint-staged --config "$config"
 node scripts/typecheck-staged.mjs
