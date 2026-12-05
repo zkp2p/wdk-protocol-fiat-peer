@@ -91,8 +91,12 @@ try {
   expectRejected('type error masked by unstaged fix', /src\/types\.ts\(\d+,\d+\): error TS2322/);
   git('reset', '-q', '--hard');
 
-  // 5. Positive: warm normal source commit with a partially staged file; the unstaged hunk survives.
+  // 5. Positive: normal source commits preserve a partially staged file and an unfinished config.
   const timings = [];
+  const config = 'lint-staged.config.js';
+  const originalConfig = read(config);
+  const unfinishedConfig = `${originalConfig}\nexport const draft = {\n`;
+  write(config, unfinishedConfig);
   for (let i = 1; i <= 4; i++) {
     write('src/types.ts', `${types}// staged ${i}\n`);
     git('add', 'src/types.ts');
@@ -103,6 +107,9 @@ try {
     timings.push(r.ms);
     git('checkout', '--', 'src/types.ts');
   }
+  check(read(config) === unfinishedConfig, 'unfinished unstaged lint-staged config is kept');
+  check(git('show', `HEAD:${config}`) === originalConfig, 'committed lint-staged config is unchanged');
+  write(config, originalConfig);
 
   // 6. Positive: multiple unimported deletions with awkward names pass the snapshot typecheck.
   const odd = ["src/odd name 'q' $(x) ;.ts", 'src/dash-ü.mts'];
